@@ -4,9 +4,9 @@ First is operating files as property sets. For example, to create iCalendar file
 
 ```python
 name = str(uuid.uuid4())+ '.ics'
-start_date =
+start_date = (
     start_date_param if start_date_param is not None
-    else datetime.today() + timedelta(days=1)
+    else datetime.today() + timedelta(days=1))
 end_date = start_date + timedelta(hours=1)
 request = requests.CreateCalendarRequest(
     name,
@@ -65,7 +65,7 @@ email_api.save_calendar_model(
 ```
 Or converted to an [**AlternateView**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/AlternateView.md):
 ```python
-alternate = test_data.email.convert_calendar_model_to_alternate(
+alternate = email_api.convert_calendar_model_to_alternate(
     requests.ConvertCalendarModelToAlternateRequest(
         models.CalendarDtoAlternateRq(calendar, 'Create')))
 ```
@@ -82,18 +82,18 @@ Email Model API supports:
 
 Create [**EmailDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailDto.md) object with [**AlternateView**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/AlternateView.md) from previous example:
 ```python
-email = models.EmailDto()
-email.alternate_views = [alternate]
-# Word 'from' is reserved, so from field is named '_from':
-email._from = models.MailAddress('From Name', 'organizer@aspose.com')
-email.to = [models.MailAddress('To Name', 'attendee@aspose.com')]
-email.subject = 'Some subject'
-email.body = 'Some body'
+email = models.EmailDto(
+    alternate_views=[alternate],
+    # 'from' is reserved, so from field is named '_from':
+    _from=models.MailAddress('From Name', 'organizer@aspose.com'),
+    to=[models.MailAddress('To Name', 'attendee@aspose.com')],
+    subject='Some subject',
+    body='Some body')
 ```
 The email variable now represents an email message with iCalendar in it. This email can be saved to an .eml file:
 ```python
 email_file = str(uuid.uuid4())+ '.eml'
-test_data.email.save_email_model(
+email_api.save_email_model(
     requests.SaveEmailModelRequest(
         'Eml', email_file,
         models.StorageModelRqOfEmailDto(email, folder_location)))
@@ -103,23 +103,23 @@ Also, the email can be sent to `attendee@aspose.com` using built-in email client
 # First, if there is no email client account configuration on storage:
 # Create an IMAP account
 imap_file = str(uuid.uuid4())+ '.account'
-test_data.email.save_mail_account(
+email_api.save_mail_account(
     requests.SaveMailAccountRequest(
         models.SaveEmailAccountRequest(
             'imap.aspose.com', 993, 'organizer@aspose.com', 'Auto', 'IMAP', 'IMAP account',
-            models.StorageFileLocation(test_data.storage, test_data.folder, imap_file),
+            models.StorageFileLocation(storage, folder, imap_file),
             'OrganizerPassword')))
 # Create a SMTP account
 smtp_file = str(uuid.uuid4())+ '.account'
-test_data.email.save_mail_account(
+email_api.save_mail_account(
     requests.SaveMailAccountRequest(
         models.SaveEmailAccountRequest(
             'smtp.aspose.com', 465, 'organizer@aspose.com', 'Auto', 'SMTP', 'SMTP account',
-            models.StorageFileLocation(test_data.storage, test_data.folder, smtp_file),
+            models.StorageFileLocation(storage, folder, smtp_file),
             'OrganizerPassword')))
 
 # Then, send the email
-test_data.email.send_email_model(
+email_api.send_email_model(
     requests.SendEmailModelRequest(
         models.SendEmailModelRq(imap_file, smtp_file, folder_location, email)))
 ```
@@ -133,41 +133,45 @@ VCard Model API supports:
 
 Create [**ContactDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/ContactDto.md):
 ```python
-$contact = (new ContactDto())
-    ->setGender("Male")
-    ->setSurname("Thomas")
-    ->setGivenName("Alex")
-    ->setEmailAddresses(array(new EmailAddress(
-        new EnumWithCustomOfEmailAddressCategory("Work"),
-        "Alex Thomas", true, null, "alex.thomas@work.com")))
-    ->setPhoneNumbers(array(new PhoneNumber(
-        new EnumWithCustomOfPhoneNumberCategory("Work"),
-        "+49211424721", true)));
+    contact = models.ContactDto(
+        gender='Male',
+        surname='Thomas',
+        given_name='Alex',
+        email_addresses=[
+            models.EmailAddress(
+                models.EnumWithCustomOfEmailAddressCategory('Work'),
+                'Alex Thomas', True, address='alex.thomas@work.com')],
+        phone_numbers=[
+            models.PhoneNumber(
+                models.EnumWithCustomOfPhoneNumberCategory('Work'),
+                '+49211424721', True)])
 ```
-Here `EnumWithCustom` is an enumeration with the custom value support. It has 2 fields: `Value` and `Description`. `Description` field is used only if `Value` is `"Custom"`. For example, if you want to create a phone number with the category `"For friends"`:
+Here `EnumWithCustom` is an enumeration with the custom value support. It has 2 fields: `value` and `description`. `description` field is used only if `value` is `"Custom"`. For example, if you want to create a phone number with the category `"For friends"`:
 
 ```python
-$number->setCategory(new EnumWithCustomOfPhoneNumberCategory("Custom", "For friends"));
+number.category = models.EnumWithCustomOfPhoneNumberCategory('Custom', 'For friends')
 ```
 
 To save [**ContactDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/ContactDto.md) to the storage:
 
 ```python
-$contactFile = uniqid() . ".vcf";
-$api->saveContactModel(
-    new SaveContactModelRequest(
-        "VCard", $contactFile,
-        new StorageModelRqOfContactDto(
-            $contact,
-            new StorageFolderLocation($storage, $folder))));
+contact_file = str(uuid.uuid4())+ '.vcf'
+email_api.save_contact_model(
+    requests.SaveContactModelRequest(
+        'VCard', contact_file,
+        models.StorageModelRqOfContactDto(
+            contact,
+            models.StorageFolderLocation(storage, folder))))
 ```
 
 To parse an image to [**ContactDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/ContactDto.md):
 ```python
-$content = file_get_contents($imageFilePath);
-$imageBase64 = base64_encode($content);
-$result = $api->aiBcrParseModel(new AiBcrParseModelRequest(
-    new AiBcrBase64Rq(null, array(new AiBcrBase64Image(true, $imageBase64)))));
-$firstVCard = $result->getValue()[0];
-echo $firstVCard->getDisplayName();
+image_data = None
+with open(image_file_path, 'rb') as f:
+    filedata = f.read()
+    image_data = str(base64.b64encode(filedata), 'utf-8')
+result = email_api.ai_bcr_parse_model(requests.AiBcrParseModelRequest(
+    models.AiBcrBase64Rq(images=[models.AiBcrBase64Image(True, image_data)])))
+first_vcard = result.value[0]
+print(first_vcard.display_name)
 ```
