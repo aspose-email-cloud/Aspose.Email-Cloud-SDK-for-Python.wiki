@@ -3,24 +3,32 @@ There are 2 ways to operate with Eml/VCard/iCalendar files available in Aspose.E
 First is operating files as property sets. For example, to create iCalendar file using property set ([create_calendar](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailApi.md#create_calendar)):
 
 ```python
-$startDate = $startDate == null ? new DateTime() : $startDate;
-$endDate = $startDate->add(new DateInterval("PT1H"));
-$fileName = uniqid() . ".ics";
-$api->createCalendar(new CreateCalendarRequest(
-    $fileName,
-    new HierarchicalObjectRequest(
-        new HierarchicalObject("CALENDAR", null, array(
-            new PrimitiveObject("LOCATION", null, "location"),
-            new PrimitiveObject("STARTDATE", null, $startDate->format(DateTime::ATOM)),
-            new PrimitiveObject("ENDDATE", null, $endDate->format(DateTime::ATOM)),
-            new HierarchicalObject("ORGANIZER", null, array(
-                new PrimitiveObject("ADDRESS", null, "organizer@am.ru"),
-                new PrimitiveObject("DISPLAYNAME", null, "Organizer Man"))),
-            new HierarchicalObject("ATTENDEES", null, array(
-                new IndexedHierarchicalObject("ATTENDEE", null, 0, array(
-                    new PrimitiveObject("ADDRESS", null, "attendee@am.ru"),
-                    new PrimitiveObject("DISPLAYNAME", null, "Attendee Man"))))))),
-        new StorageFolderLocation(self::$storage, self::$folder))));
+name = str(uuid.uuid4())+ '.ics'
+start_date =
+    start_date_param if start_date_param is not None
+    else datetime.today() + timedelta(days=1)
+end_date = start_date + timedelta(hours=1)
+request = requests.CreateCalendarRequest(
+    name,
+    models.HierarchicalObjectRequest(
+        models.HierarchicalObject('CALENDAR', internal_properties=[
+            models.PrimitiveObject(name="LOCATION", value="location"),
+            models.PrimitiveObject("STARTDATE", None, start_date.isoformat()),
+            models.PrimitiveObject("ENDDATE", None, end_date.isoformat()),
+            models.HierarchicalObject("ORGANIZER", None, internal_properties=[
+                models.PrimitiveObject("ADDRESS", value="organizer@am.ru"),
+                models.PrimitiveObject("DISPLAYNAME", value="Piu Man")
+            ]),
+            models.HierarchicalObject("ATTENDEES", internal_properties=[
+                models.IndexedHierarchicalObject("ATTENDEE", index=0, internal_properties=[
+                    models.PrimitiveObject("ADDRESS", value="attendee@am.ru"),
+                    models.PrimitiveObject("DISPLAYNAME", value="Attendee Name")
+                ])
+            ])
+        ]),
+    models.StorageFolderLocation(storage, folder)
+))
+email_api.create_calendar(request)
 ```
 ### Model API
 And second way is **Model API**, where files are represented using models.
@@ -37,29 +45,29 @@ See examples below:
 First, we can create [**CalendarDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/CalendarDto.md) object:
 
 ```python
-$calendar = (new CalendarDto())
-    ->setAttendees(array(new MailAddress("Attendee Name", "attendee@aspose.com", "Accepted")))
-    ->setDescription("Some description")
-    ->setSummary("Some summary")
-    ->setOrganizer(new MailAddress("Organizer Name", "organizer@aspose.com", "Accepted"))
-    ->setStartDate(new DateTime())
-    ->setEndDate((new DateTime())->add(new DateInterval("PT1H")))
-    ->setLocation("Some location");
+calendar = models.CalendarDto()
+calendar.attendees = [models.MailAddress('Attendee Name', 'attendee@aspose.com', 'Accepted')]
+calendar.description = 'Some description'
+calendar.summary = 'Some summary'
+calendar.organizer = models.MailAddress('Organizer Name', 'organizer@aspose.com', 'Accepted')
+calendar.start_date = datetime.today() + timedelta(days=1)
+calendar.end_date = calendar.start_date + timedelta(hours=1)
+calendar.location = 'Some location'
 ```
 This model could be saved as an .ics file:
 ```python
-$folderLocation = new StorageFolderLocation($storage, $folder);
-$calendarFile = uniqid() . ".ics";
-$api->saveCalendarModel(
-    new SaveCalendarModelRequest(
-        $calendarFile,
-        new StorageModelRqOfCalendarDto($calendar, $folderLocation)));
+folder_location = models.StorageFolderLocation(storage, folder)
+calendar_file = str(uuid.uuid4()) + '.ics'
+email_api.save_calendar_model(
+    requests.SaveCalendarModelRequest(
+        calendar_file,
+        models.StorageModelRqOfCalendarDto(calendar, folder_location)))
 ```
 Or converted to an [**AlternateView**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/AlternateView.md):
 ```python
-$alternate = $api->convertCalendarModelToAlternate(
-    new ConvertCalendarModelToAlternateRequest(
-        new CalendarDtoAlternateRq($calendar, "Create")));
+alternate = test_data.email.convert_calendar_model_to_alternate(
+    requests.ConvertCalendarModelToAlternateRequest(
+        models.CalendarDtoAlternateRq(calendar, 'Create')))
 ```
 This AlternateView can be added to [**EmailDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailDto.md) object, which is also a part of Model API:
 #### Operate Email using Model API
@@ -74,47 +82,46 @@ Email Model API supports:
 
 Create [**EmailDto**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailDto.md) object with [**AlternateView**](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/AlternateView.md) from previous example:
 ```python
-$email = (new EmailDto())
-    ->setAlternateViews(array($alternate))
-    ->setFrom(new MailAddress("Organizer Name", "organizer@aspose.com"))
-    ->setTo(array(new MailAddress("Attendee Name", "attendee@aspose.com")))
-    ->setSubject("Some subject")
-    ->setBody("Some body");
+email = models.EmailDto()
+email.alternate_views = [alternate]
+# Word 'from' is reserved, so from field is named '_from':
+email._from = models.MailAddress('From Name', 'organizer@aspose.com')
+email.to = [models.MailAddress('To Name', 'attendee@aspose.com')]
+email.subject = 'Some subject'
+email.body = 'Some body'
 ```
 The email variable now represents an email message with iCalendar in it. This email can be saved to an .eml file:
 ```python
-$emailFile = uniqid() . ".eml";
-$api->saveEmailModel(
-    new SaveEmailModelRequest(
-        "Eml", $emailFile,
-        new StorageModelRqOfEmailDto($email, $folderLocation)));
+email_file = str(uuid.uuid4())+ '.eml'
+test_data.email.save_email_model(
+    requests.SaveEmailModelRequest(
+        'Eml', email_file,
+        models.StorageModelRqOfEmailDto(email, folder_location)))
 ```
 Also, the email can be sent to `attendee@aspose.com` using built-in email client:
 ```python
-//First, if there is no email client account configuration on storage:
-//Create an IMAP account
-$imapFile = uniqid() . ".account";
-$api->saveMailAccount(
-    new SaveMailAccountRequest(
-        new SaveEmailAccountRequest(
-            "imap.aspose.com", 993, "organizer@aspose.com", "Auto", "IMAP", "IMAP account",
-            new StorageFileLocation($storage, $folder, $imapFile),
-            "OrganizerPassword")));
-//Create a SMTP account
-$smtpFile = uniqid() . ".account";
-$api->saveMailAccount(
-    new SaveMailAccountRequest(
-        new SaveEmailAccountRequest(
-            "smtp.aspose.com", 465, "organizer@aspose.com", "Auto", "SMTP", "SMTP account",
-            new StorageFileLocation(self::$storage, self::$folder, $smtpFile),
-            "OrganizerPassword")));
+# First, if there is no email client account configuration on storage:
+# Create an IMAP account
+imap_file = str(uuid.uuid4())+ '.account'
+test_data.email.save_mail_account(
+    requests.SaveMailAccountRequest(
+        models.SaveEmailAccountRequest(
+            'imap.aspose.com', 993, 'organizer@aspose.com', 'Auto', 'IMAP', 'IMAP account',
+            models.StorageFileLocation(test_data.storage, test_data.folder, imap_file),
+            'OrganizerPassword')))
+# Create a SMTP account
+smtp_file = str(uuid.uuid4())+ '.account'
+test_data.email.save_mail_account(
+    requests.SaveMailAccountRequest(
+        models.SaveEmailAccountRequest(
+            'smtp.aspose.com', 465, 'organizer@aspose.com', 'Auto', 'SMTP', 'SMTP account',
+            models.StorageFileLocation(test_data.storage, test_data.folder, smtp_file),
+            'OrganizerPassword')))
 
-//Then, send the email
-$api->sendEmailModel(
-    new SendEmailModelRequest(
-        new SendEmailModelRq(
-            $imapFile, $smtpFile,
-            $folderLocation, $email)));
+# Then, send the email
+test_data.email.send_email_model(
+    requests.SendEmailModelRequest(
+        models.SendEmailModelRq(imap_file, smtp_file, folder_location, email)))
 ```
 
 #### Operate VCard using Model API
