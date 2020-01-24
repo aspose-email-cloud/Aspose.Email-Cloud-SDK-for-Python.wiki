@@ -1,6 +1,6 @@
 This is a business card scanner, which allows you to convert captured business card and name card images into a vCard format to store contacts. Convert images into VCard file.
 ![Business card recognition](images/bcr.jpg)
-Use [ai_bcr_parse_storage](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailApi.md#ai_bcr_parse_storage) methods to recognize VCard from image located on storage:
+Use [ai_bcr_parse_storage](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailApi.md#ai_bcr_parse_storage) method to recognize VCard from image located on storage:
 ```python
 storage = 'First Storage' # Your storage name
 file_name = 'some_file_name.png' #Supports different image formats: PNG, JPEG, BMP, TIFF, GIF, etc.
@@ -47,7 +47,7 @@ for prop in primitives:
     print('Property name: ' + prop.name + ' value: ' + prop.value)
 ```
 
-If image is not located on storage yet, it can be converted to Base64 and parsed using [ai_bcr_parse](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailApi.md#ai_bcr_parse) methods:
+If image is not located on storage yet, it can be converted to Base64 and parsed using [ai_bcr_parse](https://github.com/aspose-email-cloud/aspose-email-cloud-python/blob/master/sdk/docs/EmailApi.md#ai_bcr_parse) method:
 ```python
 # Read image from file and convert it to Base64 string
 image_file = 'some/business/card/image/file/on/disk.png'
